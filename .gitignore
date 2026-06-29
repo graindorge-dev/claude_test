@@ -1,0 +1,38 @@
+# Large data files
+*.csv
+*.xlsx
+*.xls
+*.parquet
+*.feather
+*.arrow
+
+# LaTeX temporary files
+*.aux
+*.log
+*.bbl
+*.blg
+*.fls
+*.synctex.gz
+*.fdb_latexmk
+*.out
+*.toc
+*.lof
+*.lot
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
+# macOS
+.DS_Store
+
+# Node
+node_modules/
