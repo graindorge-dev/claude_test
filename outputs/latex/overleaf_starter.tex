@@ -1,0 +1,109 @@
+\documentclass[12pt]{article}
+
+% Encoding and language
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+
+% Page layout
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\doublespacing
+
+% Scientific packages
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{natbib}
+
+% -------------------------------------------------------
+% Article metadata
+% -------------------------------------------------------
+\title{Article Title}
+\author{Author Name \\ Institution \\ \texttt{email@institution.edu}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+% -------------------------------------------------------
+% ABSTRACT
+% -------------------------------------------------------
+\begin{abstract}
+Write your abstract here (150-250 words). Summarise the objective,
+methods, main results, and conclusions.
+\end{abstract}
+
+\textbf{Keywords:} keyword1, keyword2, keyword3
+
+\newpage
+
+% -------------------------------------------------------
+% 1. INTRODUCTION
+% -------------------------------------------------------
+\section{Introduction}
+% State the research problem and its significance.
+% Review relevant prior work (cite with \citep{key}).
+% State the research gap and your objective.
+% End with a roadmap of the paper.
+
+% -------------------------------------------------------
+% 2. METHODS
+% -------------------------------------------------------
+\section{Methods}
+% Describe study design, participants/data, instruments,
+% procedures, and statistical analyses in enough detail
+% to allow replication.
+
+% -------------------------------------------------------
+% 3. RESULTS
+% -------------------------------------------------------
+\section{Results}
+% Report findings objectively. Use tables and figures.
+
+% Example figure insertion:
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.8\textwidth]{../../figures/png/figure1.png}
+%   \caption{Caption describing the figure.}
+%   \label{fig:figure1}
+% \end{figure}
+
+% Example table:
+% \begin{table}[H]
+%   \centering
+%   \caption{Table title}
+%   \begin{tabular}{lcc}
+%     \toprule
+%     Variable & Group A & Group B \\
+%     \midrule
+%     Measure 1 & 0.00 & 0.00 \\
+%     \bottomrule
+%   \end{tabular}
+%   \label{tab:table1}
+% \end{table}
+
+% -------------------------------------------------------
+% 4. DISCUSSION
+% -------------------------------------------------------
+\section{Discussion}
+% Interpret results in light of prior work.
+% Acknowledge limitations.
+% Discuss implications.
+
+% -------------------------------------------------------
+% 5. CONCLUSION
+% -------------------------------------------------------
+\section{Conclusion}
+% Summarise key findings and their significance.
+% Suggest future research directions.
+
+% -------------------------------------------------------
+% REFERENCES
+% -------------------------------------------------------
+\bibliographystyle{apalike}
+\bibliography{exemple}
+
+\end{document}
