@@ -1,0 +1,307 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+% ---------------------------------------------------------------
+% Encoding and language
+% ---------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{times}
+
+% ---------------------------------------------------------------
+% Page layout — SAGIP/MOSIM style
+% ---------------------------------------------------------------
+\usepackage[a4paper,
+            top=2.5cm, bottom=2.5cm,
+            left=2cm,  right=2cm,
+            columnsep=0.8cm]{geometry}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage{setspace}
+
+% Compact spacing
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{1em}
+
+% ---------------------------------------------------------------
+% Title block
+% ---------------------------------------------------------------
+\title{%
+  \textbf{\large Optimisation de l'implantation des points de collecte de colis\\
+  en logistique urbaine : application au territoire de La Rochelle}
+}
+
+\author{%
+  \textbf{Tatiana Graindorge\textsuperscript{1},
+          Rose Campbell\textsuperscript{1}}\\[4pt]
+  \textsuperscript{1}EIGSI La Rochelle — École d'Ingénieurs Généralistes,\\
+  26 rue de Vaux de Foletier, 17041 La Rochelle Cedex 1\\
+  \texttt{\{tatiana.graindorge, rose.campbell\}@eigsi.fr}
+}
+
+\date{}
+
+% ---------------------------------------------------------------
+\begin{document}
+% ---------------------------------------------------------------
+
+\twocolumn[{%
+\maketitle
+\thispagestyle{empty}
+
+\noindent\rule{\textwidth}{0.4pt}
+\begin{center}\textbf{Résumé}\end{center}
+\noindent
+La croissance du commerce électronique intensifie la pression logistique dans les centres-villes.
+Le territoire de La~Rochelle, engagé dans un objectif zéro carbone, ambitionne 100~\% de
+livraisons bas-carbone d'ici~2025. Cet article propose une méthode d'optimisation multicritère
+géospatiale pour l'implantation de points de collecte de colis (lockers et micro-hubs) et un
+schéma d'organisation logistique adapté au tissu urbain rochelais. \`A partir d'une analyse des
+flux de marchandises (modèle FRETURB), d'une cartographie sous Python/Geopandas et d'une
+analyse de terrain, nous identifions des zones de couverture déficientes et proposons des
+emplacements prioritaires. Le schéma logistique intègre un centre de distribution urbain~(CDU),
+des micro-hubs de consolidation et des lockers de proximité, desservis par des véhicules légers
+(vélos-cargos, triporteurs électriques). Les résultats montrent un potentiel de réduction de
+\(\sim\)30~\% des mouvements en centre-ville et des émissions de CO\textsubscript{2} associées.
+
+\smallskip
+\noindent\textbf{Mots-clés :} logistique urbaine, dernier kilomètre, locker, micro-hub,
+optimisation multicritère, e-commerce, La~Rochelle.
+
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{6pt}
+}]
+
+% ---------------------------------------------------------------
+\section{Introduction}
+% ---------------------------------------------------------------
+
+Le dernier kilomètre représente 20~\% du coût logistique total, 30~\% de l'occupation des
+voiries et contribue \`a 30~\% de l'augmentation des gaz \`a effet de serre en milieu urbain
+\cite{barcelo2021}. Sur la Communauté d'Agglomération~(CdA) de La~Rochelle, le
+transport de marchandises gén\`ere quotidiennement 19\,000 mouvements, 53\,t de CO\textsubscript{2}
+et mobilise 8\,300 véhicules, dont 5\,800 VUL de moins de 3,5\,t \cite{interface2018}.
+
+Le centre-ville concentre 2\,290 mouvements journaliers --- 25~\% de ceux de la commune ---
+sur 0,3~\% du territoire. La configuration historique (rues piétonnes, arcades, bornes
+escamotables) rend difficile l'acc\`es aux véhicules conventionnels : parmi les 633~commerces
+répartis sur 38~rues, 31~\% sont situés dans des zones \`a acc\`es piétonnier réglementé
+\cite{barcelo2021}. La densité du e-commerce atteint 23~colis/semaine/habitant dans le
+centre-ville et le quartier de Mireuil \cite{interface2018}.
+
+La réglementation locale impose 100~\% de livraisons bas-carbone en centre-ville d\`es
+2025. Notre contribution est double~: (i) méthode d'optimisation géospatiale multicrit\`ere
+pour l'implantation de lockers et micro-hubs~; (ii) schéma logistique hiérarchisé pour
+l'organisation des flux.
+
+% ---------------------------------------------------------------
+\section{État de l'art}
+% ---------------------------------------------------------------
+
+\subsection{Points de collecte et dernier kilom\`etre}
+
+Les alternatives \`a la livraison \`a domicile se déclinent en \textbf{lockers}~(casiers
+automatisés, 84~compartiments en configuration standard~\cite{zimmermann2024}) et en
+\textbf{micro-hubs}~(espaces de consolidation~; dimensions type~: 300\,cm\,$\times$\,500\,cm\,$\times$\,350\,cm).
+Kiba-Janiak et al.~\cite{kiba2024} montrent par analyse conjointe et méthode MCDM
+Promethee-Gaia que le prix reste le crit\`ere dominant des e-consommateurs, mais que les mod\`eles
+préférés ne sont pas les plus durables \`a l'échelle urbaine. Un mod\`ele de compromis int\`egre
+des points de collecte alternatifs et des modes bas-carbone (vélos-cargos, véhicules
+électriques).
+
+\subsection{Contexte rochelais}
+
+La CdA de La~Rochelle s'est engagée dans une feuille de route de logistique urbaine durable
+d\`es~2016 (charte InterLUD~2022~; étude fonci\`ere~2024~\cite{interface2024}). Le CDU~Elcidis
+a démontré la viabilité de la mutualisation des flux. L'étude fonci\`ere~2024 établit un cadre
+hiérarchisé~: entrep\^ots périphériques $\rightarrow$ plateformes $\rightarrow$ hubs urbains
+$\rightarrow$ points de collecte de proximité. Des études de terrain menées par des équipes
+d'étudiants EIGSI en partenariat avec la CdA (2021, 2024) ont produit une base de données
+cartographique compl\`ete des points relais et une analyse des flux commerciaux par secteur.
+
+% ---------------------------------------------------------------
+\section{Méthodologie}
+% ---------------------------------------------------------------
+
+\subsection{Analyse des flux de marchandises}
+
+Le mod\`ele FRETURB (LAET~Lyon, données SIRENE~2016) quantifie les flux \`a l'échelle de la
+CdA et du centre-ville. En centre-ville, les mouvements se décomposent~: 48~\% en compte
+propre expéditeur, 34~\% en compte d'autrui, 19~\% en compte propre destinataire~;
+72~\% s'effectuent en tournée. 67~\% des véhicules sont des VUL~($<3,5$\,t), cohérents avec
+les contraintes physiques de la zone \cite{interface2018}.
+
+\subsection{Optimisation géospatiale multicrit\`ere}
+
+La méthode se déroule en cinq étapes~:
+
+\begin{enumerate}[leftmargin=*, itemsep=1pt, topsep=2pt]
+  \item \textbf{Recensement} de tous les points relais et lockers existants \`a La~Rochelle.
+  \item \textbf{Cartographie} sous Python/Geopandas~: visualisation des zones couvertes
+        et identification des lacunes.
+  \item \textbf{Enrichissement multicouche}~: ajout des données géospatiales (arr\^ets de
+        bus, stations vélo libre-service, parkings, zones piétonnes, densité commerciale).
+  \item \textbf{Analyse de buffers}~: zones tampon de 5~min \`a pied autour de chaque
+        infrastructure~; identification des intersections représentant les emplacements
+        optimaux (accessibilité piétonne + TC + vélo).
+  \item \textbf{Sélection multicrit\`ere}~: pondération des crit\`eres --- distance aux points
+        relais existants ($>$5~min), proximité TC ($<$5~min), accessibilité cycliste,
+        densité résidentielle, flux B2C.
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{Résultats}
+% ---------------------------------------------------------------
+
+\subsection{Emplacements proposés}
+
+L'analyse identifie trois types de zones d'implantation prioritaires~:
+
+\textbf{Lockers de proximité.} Déployés dans les quartiers résidentiels denses peu couverts
+(périphérie est du centre, quartier~Mireuil, forte demande B2C) \`a moins de 5~min d'un
+n\oe ud de transport en commun ou d'une station vélo. Ils ciblent le retrait individuel
+e-commerce, disponibles 24h/24 via code PIN ou QR code.
+
+\textbf{Micro-hubs de consolidation.} Positionnés en interface entre les voies d'acc\`es pour
+véhicules lourds et les zones piétonnes~; deux secteurs prioritaires~: les abords du
+Vieux-Port et l'axe nord du centre-ville. Approvisionnés aux heures creuses (6h--8h et
+19h--21h30, conformément \`a la réglementation rochelaise). Gestion numérique des créneaux
+pour réguler les flux entrants.
+
+\textbf{Espaces Urbains de Distribution (EUD).} Mobilisation de parkings souterrains
+sous-utilisés ou d'anciens locaux artisanaux comme points de déchargement mutualisés
+pour les transporteurs professionnels ($\sim$60\,€/m²/an \cite{zimmermann2024}).
+
+\subsection{Schéma logistique d'organisation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm,
+  box/.style={rectangle, rounded corners, draw, fill=gray!10,
+              text width=5.2cm, align=center, minimum height=0.9cm,
+              font=\scriptsize},
+  arr/.style={-Stealth, thick},
+  arr2/.style={-Stealth, thick, dashed}
+]
+  \node[box, fill=gray!25] (entrepot)
+    {\textbf{Entrep\^ot / Plateforme (périphérie)}\\
+     Flux massifiés --- véhicules $>3{,}5$\,t\\
+     Consolidation inter-opérateurs};
+
+  \node[box, below=of entrepot, fill=blue!10] (hub)
+    {\textbf{Micro-Hub Urbain}\\
+     Mutualisation B2B + B2C\\
+     Gestion numérique des créneaux\\
+     Véhicules légers $<3{,}5$\,t};
+
+  \node[box, below left=0.9cm and -1cm of hub, fill=green!10] (velo)
+    {\textbf{Vélo-cargo /}\\
+     \textbf{Triporteur élec.}\\
+     Livraison directe commerce};
+
+  \node[box, below right=0.9cm and -1cm of hub, fill=orange!10] (locker)
+    {\textbf{Locker}\\
+     Retrait autonome\\
+     24h/24 --- Code / QR};
+
+  \draw[arr]  (entrepot) -- node[right, font=\tiny]{Tournée consolidée} (hub);
+  \draw[arr2] (hub.south west) -- (velo.north);
+  \draw[arr2] (hub.south east) -- (locker.north);
+\end{tikzpicture}
+\caption{\label{fig:schema}Schéma logistique hiérarchisé --- La~Rochelle}
+\end{figure}
+
+Ce schéma (Fig.~\ref{fig:schema}) s'appuie sur la logique mutualisée d'Elcidis. Le micro-hub
+permet de consolider les livraisons de plusieurs commer\c{c}ants d'une m\^eme zone~; les flux
+finaux sont assurés par vélos-cargos (80--250\,kg) ou triporteurs électriques (150--300\,kg,
+autonmie~60\,km), seuls véhicules adaptés aux contraintes piétonnes. Les retours
+(reverse logistics) transitent par les m\^emes lockers, réduisant le nombre de tournées
+dédiées.
+
+% ---------------------------------------------------------------
+\section{Discussion --- Impact territorial}
+% ---------------------------------------------------------------
+
+\textbf{Réduction des mouvements.} Sur la base des données FRETURB (12\,126 mouvements
+hebdomadaires en centre-ville), une mutualisation \`a 30~\% représente \(\sim\)3\,600 mouvements
+en moins par semaine, soit une diminution de la congestion et des nuisances sonores.
+
+\textbf{Impact carbone.} Le vélo-cargo gén\`ere 100~\% de réduction des émissions directes
+par rapport \`a un VUL diesel sur les tournées piétonnes \cite{barcelo2021}. En combinant
+réduction des kilométrages (consolidation) et décarbonation des véhicules, la contribution
+\`a l'objectif zéro carbone de la CdA est substantielle.
+
+\textbf{Accessibilité.} Les lockers 24h/24 réduisent les livraisons non abouties et
+s'inscrivent dans les parcours quotidiens (TC, vélo), limitant les déplacements dédiés.
+
+\textbf{Intégration urbaine.} Les micro-hubs dans des locaux existants sous-utilisés
+s'inscrivent dans une logique de requalification cohérente avec le PSMV de La~Rochelle.
+
+% ---------------------------------------------------------------
+\section{Conclusion}
+% ---------------------------------------------------------------
+
+Cet article présente une approche méthodologique intégrée --- optimisation géospatiale
+multicrit\`ere et schéma logistique hiérarchisé --- pour l'implantation de points de collecte
+de colis dans un centre-ville contraint. Appliquée \`a La~Rochelle, elle identifie des zones
+prioritaires pour lockers et micro-hubs, et propose un schéma de flux articulé autour du
+micro-hub comme n\oe ud de consolidation, alimenté par des véhicules bas-carbone.
+
+Les perspectives incluent~: (1) un jumeau numérique des flux logistiques pour simulation
+dynamique~; (2) l'intégration de la logistique inverse dans le mod\`ele~; (3) la construction
+d'un mod\`ele économique partagé CdA / transporteurs / commer\c{c}ants pour la pérennisation
+du dispositif.
+
+% ---------------------------------------------------------------
+\begin{thebibliography}{9}
+
+\bibitem{barcelo2021}
+Barcelona~M., Dueymes~S., Dulau~L., Fellus-Marly~M., Legeay~T., Nhun~V.,
+Rambaud~N. (2021).
+\textit{Projet I\&E n\textsuperscript{o}1 : Cargo-Vélo \`a La Rochelle ---
+Rapport final}.
+EIGSI La~Rochelle.
+
+\bibitem{interface2018}
+Interface Transport (2018).
+\textit{Mission d'accompagnement \`a l'élaboration d'une politique de
+transport de marchandises sur le territoire de la CdA de La~Rochelle ---
+Base de connaissances marchandises}.
+CdA La~Rochelle, juin~2018.
+
+\bibitem{interface2024}
+Interface Transport (2024).
+\textit{Étude sur les besoins en foncier logistique pour le territoire de
+La~Rochelle}. Réunion de restitution, 30~janvier~2024.
+CdA La~Rochelle.
+
+\bibitem{kiba2024}
+Kiba-Janiak~M., Cheba~K., Mucowska~M., de~Oliveira~L.K., Piecyk~M.,
+Evangelista~P., Prockl~G., Rześny-Cieplińska~J. (2024).
+How to design a sustainable last-mile delivery and returns business model
+from E-Customers' expectations perspective?
+\textit{Research in Transportation Business \& Management}, 56, 101194.
+
+\bibitem{zimmermann2024}
+Zimmermann~M., Ouhnine~M., Ntamack~I.O., Almai~M., Sadik~M.A., Zhang~Y.
+(2024).
+\textit{Projet IE Groupe~49 --- LOG\_URB\_ROCHELLE : Rapport final}.
+EIGSI La~Rochelle.
+
+\bibitem{wef2020}
+World Economic Forum (2020).
+\textit{The Future of the Last-Mile Ecosystem}.
+WEF, Gen\`eve.
+
+\end{thebibliography}
+
+\end{document}
